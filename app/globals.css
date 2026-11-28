@@ -1,6 +1,19 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-body { background: #F8FAFC; color: #0F172A; }
+
+body { background: #F6F8FB; color: #0F172A; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+::selection { background: #FBD3E3; }
 input, select, textarea { outline: none; }
-input:focus, select:focus, textarea:focus { border-color: #E2136E !important; box-shadow: 0 0 0 2px rgba(226,19,110,.15); }
+input:focus, select:focus, textarea:focus { border-color: #E2136E !important; box-shadow: 0 0 0 3px rgba(226,19,110,.14); }
+
+@layer components {
+  .card { @apply bg-white border border-slate-200 rounded-2xl shadow-sm; }
+  .btn-primary { @apply bg-[#E2136E] text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-[#C0105C] transition-colors disabled:opacity-40; }
+  .btn-dark { @apply bg-[#1E3A5F] text-white px-5 py-2.5 rounded-xl font-semibold hover:bg-[#16304F] transition-colors disabled:opacity-40; }
+  .btn-ghost { @apply bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold hover:border-slate-400 transition-colors disabled:opacity-40; }
+  .input { @apply w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white placeholder:text-slate-400; }
+  .label { @apply block text-sm font-semibold text-slate-700; }
+  .pill { @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold; }
+  .eyebrow { @apply text-xs font-bold tracking-widest uppercase text-[#E2136E]; }
+}

@@ -14,14 +14,20 @@ export default function Login() {
   }
   return (
     <div className="max-w-md mx-auto px-4 py-16">
-      <h1 className="text-2xl font-bold">Log in</h1>
-      <form onSubmit={submit} className="bg-white border rounded-xl p-6 mt-6 space-y-4">
-        {err && <p className="bg-red-50 text-red-700 text-sm p-3 rounded-lg">{err}</p>}
-        <label className="block text-sm font-semibold">Email<input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 w-full border rounded-lg px-3 py-2" /></label>
-        <label className="block text-sm font-semibold">Password<input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 w-full border rounded-lg px-3 py-2" /></label>
-        <button disabled={busy} className="w-full bg-[#E2136E] text-white py-2.5 rounded-lg font-semibold">{busy ? "Logging in…" : "Log in"}</button>
-        <p className="text-sm text-slate-600">No account? <Link href="/signup" className="text-[#E2136E] font-semibold">Sign up</Link></p>
+      <div className="text-center">
+        <span className="inline-flex w-12 h-12 rounded-2xl bg-[#E2136E] text-white items-center justify-center text-2xl font-bold">P</span>
+        <h1 className="text-3xl font-bold tracking-tight mt-4">Welcome back</h1>
+        <p className="text-slate-600 text-sm mt-1">Log in to your PaySync dashboard.</p>
+      </div>
+      <form onSubmit={submit} className="card p-6 mt-8 space-y-4">
+        {err && <p className="bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl">{err}</p>}
+        <label className="label">Email<input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="input mt-1" /></label>
+        <label className="label">Password<input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" className="input mt-1" /></label>
+        <button disabled={busy} className="btn-primary w-full">{busy ? "Logging in…" : "Log in"}</button>
+        <p className="text-sm text-slate-600 text-center">No account? <Link href="/signup" className="text-[#E2136E] font-semibold">Sign up free</Link></p>
       </form>
+      <p className="text-xs text-slate-500 text-center mt-4">Forgot password? Ask the site admin to reset it from Admin → Users.</p>
+      <p className="text-xs text-slate-400 text-center mt-1">Secured by PaySync · Sessions are httpOnly cookies.</p>
     </div>
   );
 }

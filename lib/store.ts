@@ -88,7 +88,6 @@ export type Db = {
 const FILE_PATH = path.join(process.cwd(), "data", "db.json");
 const BLOB_KEY = "paysync/db.json";
 let mem: Db | null = null;
-let blobFailed = false;
 
 export function uid(): string {
   return crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString("hex");
@@ -142,7 +141,7 @@ export function seedDb(): Db {
 }
 
 async function blobGet(): Promise<Db | null> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN || blobFailed) return null;
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
   try {
     const { list } = await import("@vercel/blob");
     const { blobs } = await list({ prefix: BLOB_KEY });
@@ -153,7 +152,8 @@ async function blobGet(): Promise<Db | null> {
     if (!res.ok) return null;
     return (await res.json()) as Db;
   } catch (e) {
-    blobFailed = true;
+    // Never latch a failure: a transient Blob error must not permanently
+    // hide the database (that made existing accounts look missing).
     console.warn("[paysync] Blob read failed, falling back:", (e as Error).message);
     return null;
   }
@@ -172,10 +172,16 @@ async function blobPut(db: Db): Promise<boolean> {
 }
 
 export async function loadDb(): Promise<Db> {
-  if (mem) return mem;
-  // 1) Vercel Blob
-  const fromBlob = await blobGet();
-  if (fromBlob && fromBlob.users) { mem = normaliseDb(fromBlob); return mem; }
+  // On Vercel (Blob configured): ALWAYS read fresh from Blob. Serverless
+  // runs many instances, each with its own in-memory `mem` — a stale cached
+  // copy hides users/links saved by another instance, which made real
+  // accounts fail login with "wrong password". Local dev (no Blob) keeps
+  // the in-memory shortcut.
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const fromBlob = await blobGet();
+    if (fromBlob && fromBlob.users) { mem = normaliseDb(fromBlob); return mem; }
+    if (mem) return mem; // Blob temporarily unreadable — use last known copy
+  } else if (mem) return mem;
   // 2) Local file
   try {
     const raw = await fs.readFile(FILE_PATH, "utf8");
