@@ -52,6 +52,24 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={`pill ${STATUS_STYLES[status] || "bg-slate-100 text-slate-700"}`}>{label}</span>;
 }
 
+export function MethodLogo({ slug, name }: { slug: string; name?: string }) {
+  const s = (slug || "").toLowerCase();
+  // Real brand files live in public/methods/ (verified with `file`).
+  // Rocket has no verifiable logo file — styled wordmark instead. Never
+  // render a broken image: unknown slugs fall back to a coloured wordmark.
+  if (s === "bkash") return <img src="/methods/bkash.png" alt="bKash" className="h-9 w-auto max-w-[110px] object-contain" />;
+  if (s === "nagad") return <img src="/methods/nagad.svg" alt="Nagad" className="h-9 w-auto max-w-[110px] object-contain" />;
+  if (s === "rocket") {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-[#8C3494]">
+        <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="currentColor" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z" /></svg>
+        <span className="text-2xl font-black leading-none">রকেট</span>
+      </span>
+    );
+  }
+  return <span className="text-lg font-black leading-none" style={{ color: methodColour(slug) }}>{name || slug}</span>;
+}
+
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
