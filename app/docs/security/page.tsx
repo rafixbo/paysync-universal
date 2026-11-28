@@ -1,7 +1,8 @@
 export default function Security() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold">PaySync security</h1>
+    <div className="max-w-5xl mx-auto px-4 py-10">
+      <p className="eyebrow">Developers</p>
+      <h1 className="text-3xl font-bold tracking-tight mt-1">PaySync security</h1>
       <p className="text-slate-600 mt-2">What is implemented in code, what is documented guidance, and what this system honestly does <b>not</b> stop.</p>
       <h2 className="text-xl font-bold mt-8">Implemented in code</h2>
       <ul className="list-disc ml-5 mt-2 space-y-2 text-slate-700 text-sm">
@@ -28,7 +29,7 @@ export default function Security() {
         <li>SSE on Vercel serverless is best-effort (connections get capped) — webhooks are the reliable instant channel for servers.</li>
       </ul>
       <h2 className="text-xl font-bold mt-8">Verify a replay signature (Node.js)</h2>
-      <pre className="bg-slate-900 text-green-200 text-sm rounded-xl p-4 overflow-x-auto mt-2">{`const crypto = require("crypto");
+      <pre className="bg-slate-900 text-green-200 text-sm rounded-2xl p-4 overflow-x-auto mt-2">{`const crypto = require("crypto");
 const sig = crypto.createHmac("sha256", process.env.PAYSYNC_SECRET_KEY)
   .update(timestamp + "." + nonce + "." + rawBody).digest("hex");
 // Send: X-PaySync-Timestamp, X-PaySync-Nonce, X-PaySync-Signature`}</pre>

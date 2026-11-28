@@ -1,7 +1,8 @@
 export default function Docs() {
   return (
-    <div className="max-w-4xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-bold">PaySync API documentation</h1>
+    <div className="max-w-5xl mx-auto px-4 py-10">
+      <p className="eyebrow">Developers</p>
+      <h1 className="text-3xl font-bold tracking-tight mt-1">PaySync API documentation</h1>
       <p className="text-slate-600 mt-2">KYC flow: Sign up → submit KYC (name, phone, NID, date of birth, address) → admin approves → your API keys activate. Until approval, all /api/v1/* calls return <code>403 KYC_NOT_APPROVED</code>, and link/webhook creation is blocked.</p>
 
       <h2 className="text-xl font-bold mt-10">Integrate in 5 minutes</h2>
@@ -23,7 +24,7 @@ export default function Docs() {
         <tr className="border-t"><td className="p-3 font-bold">PRODUCT</td><td className="p-3">Sell one product / digital item</td><td className="p-3">price × qty; closes (OUT_OF_STOCK) when stock hits 0</td></tr>
         <tr className="border-t"><td className="p-3 font-bold">FLEXIBLE</td><td className="p-3">Anything else, any amount</td><td className="p-3">Payer enters any amount; multiple payments allowed</td></tr>
       </tbody></table>
-      <pre className="bg-slate-900 text-green-200 text-sm rounded-xl p-4 overflow-x-auto mt-4">{`# Create a DONATION link (secret key, server-side only)
+      <pre className="bg-slate-900 text-green-200 text-sm rounded-2xl p-4 overflow-x-auto mt-4">{`# Create a DONATION link (secret key, server-side only)
 curl -X POST https://YOUR-DOMAIN/api/v1/payment-links \\
   -H "x-api-key: sk_live_..." -H "Content-Type: application/json" \\
   -d '{"type":"DONATION","title":"Help a student","methodSlug":"bkash",
@@ -55,7 +56,7 @@ curl -X POST https://YOUR-DOMAIN/api/v1/payment-links \\
 
       <h2 className="text-xl font-bold mt-10">Webhooks</h2>
       <p className="text-slate-700 mt-2 text-sm">Events: <code>payment.received, payment.verified, payment.duplicate, payment.failed, kyc.approved, kyc.rejected</code>. Delivery: <code>POST</code> JSON to your callback URL with headers <code>X-PaySync-Event, X-PaySync-Signature, X-PaySync-Timestamp, X-PaySync-Event-Id</code>. Signature is HMAC-SHA256 of <code>timestamp + "." + rawBody</code> with your webhook secret. Retries: 1m, 5m, 15m, 1h, 4h (max 5 attempts) via <code>POST /api/cron/webhook-retries</code> (CRON_SECRET) or the Retry button in the dashboard.</p>
-      <pre className="bg-slate-900 text-green-200 text-sm rounded-xl p-4 overflow-x-auto mt-3">{`{
+      <pre className="bg-slate-900 text-green-200 text-sm rounded-2xl p-4 overflow-x-auto mt-3">{`{
   "event": "payment.verified",
   "eventId": "evt_...",
   "createdAt": "2026-11-28T12:00:00.000Z",
@@ -67,7 +68,7 @@ curl -X POST https://YOUR-DOMAIN/api/v1/payment-links \\
   }
 }`}</pre>
       <h3 className="font-bold mt-6">Verify the signature — Node.js</h3>
-      <pre className="bg-slate-900 text-green-200 text-sm rounded-xl p-4 overflow-x-auto mt-2">{`const crypto = require("crypto");
+      <pre className="bg-slate-900 text-green-200 text-sm rounded-2xl p-4 overflow-x-auto mt-2">{`const crypto = require("crypto");
 function verifyWebhook(secret, timestamp, rawBody, signature) {
   const expected = crypto.createHmac("sha256", secret)
     .update(timestamp + "." + rawBody).digest("hex");
@@ -75,7 +76,7 @@ function verifyWebhook(secret, timestamp, rawBody, signature) {
 }
 // Reject timestamps older than 5 minutes to stop replays.`}</pre>
       <h3 className="font-bold mt-6">Verify the signature — PHP</h3>
-      <pre className="bg-slate-900 text-green-200 text-sm rounded-xl p-4 overflow-x-auto mt-2">{`$expected = hash_hmac("sha256", $timestamp . "." . $rawBody, $secret);
+      <pre className="bg-slate-900 text-green-200 text-sm rounded-2xl p-4 overflow-x-auto mt-2">{`$expected = hash_hmac("sha256", $timestamp . "." . $rawBody, $secret);
 if (!hash_equals($expected, $signature)) { http_response_code(401); exit; }
 // Reject timestamps older than 5 minutes to stop replays.`}</pre>
 
