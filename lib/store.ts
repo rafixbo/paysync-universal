@@ -148,7 +148,8 @@ async function blobGet(): Promise<Db | null> {
     const { blobs } = await list({ prefix: BLOB_KEY });
     const hit = blobs.find((b: any) => b.pathname === BLOB_KEY);
     if (!hit) return null;
-    const res = await fetch(hit.url, { cache: "no-store" });
+    // Private store: hit.url is not publicly readable — use the signed downloadUrl.
+    const res = await fetch(hit.downloadUrl || hit.url, { cache: "no-store" });
     if (!res.ok) return null;
     return (await res.json()) as Db;
   } catch (e) {
@@ -162,7 +163,7 @@ async function blobPut(db: Db): Promise<boolean> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return false;
   try {
     const { put } = await import("@vercel/blob");
-    await put(BLOB_KEY, JSON.stringify(db), { access: "public", addRandomSuffix: false });
+    await put(BLOB_KEY, JSON.stringify(db), { access: "private", addRandomSuffix: false });
     return true;
   } catch (e) {
     console.warn("[paysync] Blob write failed:", (e as Error).message);

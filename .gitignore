@@ -7,3 +7,4 @@ data/db.json
 .env*.local
 *.log
 .DS_Store
+.vercel
