@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body { background: #F8FAFC; color: #0F172A; }
+input, select, textarea { outline: none; }
+input:focus, select:focus, textarea:focus { border-color: #E2136E !important; box-shadow: 0 0 0 2px rgba(226,19,110,.15); }
