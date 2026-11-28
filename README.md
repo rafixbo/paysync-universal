@@ -63,8 +63,10 @@ First account registered becomes the admin. Data lives in `data/db.json`
 2. Set env vars: `JWT_SECRET` (required), `ADMIN_EMAIL` (optional),
    `BLOB_READ_WRITE_TOKEN` (recommended — create a Blob store in Vercel),
    `CRON_SECRET` (for webhook retries), `NEXT_PUBLIC_APP_URL` (your domain).
-3. Deploy. The webhook-retry cron (`/api/cron/webhook-retries`, every 5 min)
-   is declared in `vercel.json`.
+3. Deploy. No Vercel Cron is used (Hobby allows cron at most once a day).
+   Webhook retries run from a free external scheduler instead — e.g.
+   cron-job.org, every 5 minutes, GET
+   `https://<your-domain>/api/cron/webhook-retries?secret=<CRON_SECRET>`.
 
 ## Integrate in 5 minutes
 
