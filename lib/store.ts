@@ -174,7 +174,12 @@ async function blobPut(db: Db): Promise<boolean> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return false;
   try {
     const { put } = await import("@vercel/blob");
-    await put(BLOB_KEY, JSON.stringify(db), { access: "private", addRandomSuffix: false });
+    // allowOverwrite is REQUIRED: @vercel/blob v2 refuses to overwrite an
+    // existing blob by default ("This blob already exists"). Without it,
+    // the FIRST save (seed) worked but EVERY later save failed silently —
+    // signups returned 200 yet never persisted (proven in live logs
+    // 2026-11-28 18:41: two failed signup saves).
+    await put(BLOB_KEY, JSON.stringify(db), { access: "private", addRandomSuffix: false, allowOverwrite: true });
     return true;
   } catch (e) {
     console.warn("[paysync] Blob write failed:", (e as Error).message);
