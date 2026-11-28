@@ -143,20 +143,31 @@ export function seedDb(): Db {
 async function blobGet(): Promise<Db | null> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
   try {
-    const { list } = await import("@vercel/blob");
-    const { blobs } = await list({ prefix: BLOB_KEY });
-    const hit = blobs.find((b: any) => b.pathname === BLOB_KEY);
-    if (!hit) return null;
-    // Private store: hit.url is not publicly readable — use the signed downloadUrl.
-    const res = await fetch(hit.downloadUrl || hit.url, { cache: "no-store" });
-    if (!res.ok) return null;
-    return (await res.json()) as Db;
+    // Private store: NEVER fetch list()'s downloadUrl — it returns 403
+    // (proven 2026-11-28: every cold instance then re-seeded and WIPED the
+    // live DB, which is why accounts/links kept vanishing). The v2 API
+    // `get()` reads a private blob with the token and works.
+    const { get } = await import("@vercel/blob");
+    const g = await get(BLOB_KEY, { access: "private" });
+    const text = await new Response(g.stream).text();
+    const parsed = JSON.parse(text) as Db;
+    if (!parsed || !Array.isArray(parsed.users)) return null;
+    return parsed;
   } catch (e) {
-    // Never latch a failure: a transient Blob error must not permanently
-    // hide the database (that made existing accounts look missing).
-    console.warn("[paysync] Blob read failed, falling back:", (e as Error).message);
+    // BlobNotFoundError (no blob yet) and real read failures both land here;
+    // loadDb() tells them apart via blobExists() before ever seeding.
+    console.warn("[paysync] Blob read failed:", (e as Error).message);
     return null;
   }
+}
+
+async function blobExists(): Promise<boolean> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return false;
+  try {
+    const { list } = await import("@vercel/blob");
+    const { blobs } = await list({ prefix: BLOB_KEY });
+    return blobs.some((b: any) => b.pathname === BLOB_KEY);
+  } catch { return false; }
 }
 
 async function blobPut(db: Db): Promise<boolean> {
@@ -181,6 +192,11 @@ export async function loadDb(): Promise<Db> {
     const fromBlob = await blobGet();
     if (fromBlob && fromBlob.users) { mem = normaliseDb(fromBlob); return mem; }
     if (mem) return mem; // Blob temporarily unreadable — use last known copy
+    // CRITICAL: if a blob EXISTS but could not be read, NEVER seed over it —
+    // that wiped every account/link on cold starts (2026-11-28). Fail loudly
+    // instead so the request retries; seed only when no blob exists at all.
+    if (await blobExists())
+      throw new Error("PaySync database is temporarily unavailable — please retry. (Blob read failed; refusing to re-seed over existing data.)");
   } else if (mem) return mem;
   // 2) Local file
   try {

@@ -27,7 +27,7 @@ const linkTypes = [
 const faqs = [
   { q: "Do I need a bKash merchant account?", a: "No. PaySync verifies ordinary person-to-person payments from the SMS your phone receives. No merchant account and no official payment API is required." },
   { q: "How does a customer pay through a link?", a: "They open /pay/<id>, send money to the merchant's number shown on the page, then enter their sender number and TrxID. PaySync matches it against the merchant's synced SMS and marks the link paid." },
-  { q: "What is the KYC gate?", a: "Sign up, submit KYC (name, phone, NID number, date of birth, address), and an admin approves you. Until approval, all /api/v1/* calls return 403 KYC_NOT_APPROVED and link/webhook creation is blocked. The first account is the admin and is auto-approved." },
+  { q: "Who can sign up?", a: "Nobody else — this is a personal instance for its owner only. The first account created is the owner (admin, auto-approved). After that, signups are closed." },
   { q: "Can a fake TrxID get through?", a: "No — the server re-parses the raw SMS with the admin-configured format and rejects client-parsed amounts or TrxIDs that disagree. A TrxID only matches a real synced transaction for that merchant, sender, amount and method." },
   { q: "How do webhooks work?", a: "Add a callback URL in your dashboard. PaySync POSTs signed JSON (HMAC-SHA256) for payment.received, payment.verified, payment.failed and KYC events, with retries at 1m / 5m / 15m / 1h / 4h and a delivery log." },
   { q: "Is there an app SDK?", a: "Yes — Dart (Flutter) and Kotlin (Android) SDKs in /sdk, using the read-only publishable key. The secret key must never go inside an app." },
@@ -42,7 +42,7 @@ export default function Home() {
           <div>
             <p className="eyebrow">Universal payment verification</p>
             <h1 className="text-4xl md:text-5xl font-bold leading-tight tracking-tight mt-3">Verify any payment by SMS.<br />No merchant account needed.</h1>
-            <p className="mt-4 text-lg text-slate-600 max-w-xl">PaySync captures incoming payment SMS on your Android phone, syncs it to the cloud, and lets any website verify a payment by sender + TrxID + amount. Any user can sign up — any payment method can be added.</p>
+            <p className="mt-4 text-lg text-slate-600 max-w-xl">PaySync captures incoming payment SMS on your Android phone, syncs it to the cloud, and lets any website verify a payment by sender + TrxID + amount. Personal instance — one owner account, any payment method can be added.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/signup" className="btn-primary px-6 py-3 text-base">Create free account</Link>
               <Link href="/docs" className="btn-ghost px-6 py-3 text-base">Read API docs</Link>
@@ -185,7 +185,7 @@ export default function Home() {
         <div className="card p-8 text-center mt-12">
           <h3 className="font-bold text-2xl tracking-tight">Ready to verify payments?</h3>
           <p className="text-slate-600 text-sm mt-2">Create your free account — the first account becomes the admin.</p>
-          <Link href="/signup" className="btn-primary inline-block mt-5 px-6 py-3">Sign up free</Link>
+          <Link href="/signup" className="btn-primary inline-block mt-5 px-6 py-3">Create owner account</Link>
         </div>
       </section>
     </div>
